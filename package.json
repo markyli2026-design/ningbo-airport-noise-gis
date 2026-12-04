@@ -8,6 +8,7 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "prebuild": "node scripts/prepare-cesium.mjs",
     "build": "vite build",
+    "postbuild": "node scripts/package-pad.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test"
   },

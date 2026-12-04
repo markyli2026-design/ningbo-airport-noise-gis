@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>海图通 · 机场四期用地核查</title><link rel="stylesheet" href="pad.css"></head>
+<body>
+<header><div class="brand"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 9c0 5-7 11-7 11S5 14 5 9a7 7 0 1 1 14 0Z"/><circle cx="12" cy="9" r="2"/></svg></i>海图通</div><span class="system">机场四期用地核查</span><div class="selectors"><label>街道 / 镇<select id="town"></select></label><label>行政村<select id="village"></select></label><button id="locate" class="primary">定位</button></div></header>
+<main>
+<aside id="sidebar"><nav aria-label="左侧面板"><button id="statsTab" aria-pressed="true">行政村统计</button><button id="layersTab" aria-pressed="false">图层目录</button></nav>
+<div class="scroll"><section id="statsPanel"><div class="panelHead">范围统计 <small>示意统计</small></div><div id="stats"></div>
+<details class="method"><summary>数据与统计口径</summary><p>行政边界和机场用地红线取自项目资料。左侧统计和地块详情采用示意样本。土地面积按样例地块汇总，建筑面积按轮廓面积乘示意层数计算。地块个数按与统计范围有面积交叠的地块去重。户数为模拟值，每栋示意住宅按每层一户计算，以建筑内部代表点判定所属范围。</p><p>按地块、建筑轮廓与各范围的交叠部分计入。85 dB 归入 80–85 档，80、75 dB 分别归入较高一档。机场红线与噪声分档可重叠。学校、医院、养老院单列。征地按集体地块相交面积示意统计。</p></details></section><section id="layers" hidden><div class="panelHead">显示图层 <small>6 个图层</small></div><div id="layerList"></div></section></div></aside>
+<section class="map" aria-label="用地核查地图"><svg id="map" aria-label="交互地图"><g id="tiles" pointer-events="none"></g><g id="boundaries" pointer-events="none"></g><g id="noise" pointer-events="none"></g><g id="parcels"></g><g id="buildings" pointer-events="none"></g><g id="redline" pointer-events="none"></g><g id="selection" pointer-events="none"></g></svg>
+<div class="location"><i></i><span id="place">正在加载地图</span></div>
+<div id="buildingStatus" class="map-notice" role="status" hidden></div>
+<div class="mapMode">影像底图</div><div class="tools"><button id="panelButton" title="切换左侧面板" aria-label="切换左侧面板"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></button><button id="recenter" title="定位" aria-label="定位当前范围">◎</button><button id="zoomIn" aria-label="放大">＋</button><button id="zoomOut" aria-label="缩小">−</button></div>
+<div class="mapFoot"><span id="scale"></span></div><small class="credit"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · © CARTO · 影像 Esri、Vantor、Earthstar Geographics、GIS User Community</small>
+<article id="detail" aria-labelledby="detailTitle" hidden>
+  <div class="detailHead"><button id="listBack" hidden>‹ 返回清单</button><span id="detailTitle">地块详情</span><button id="close" aria-label="关闭面板">×</button></div>
+  <div id="detailBody"></div>
+  <section id="parcelList" hidden><div class="listSummary" id="listSummary"></div><div id="parcelItems"></div></section>
+</article>
+</section></main>
+<script type="module" src="pad.js"></script></body></html>
