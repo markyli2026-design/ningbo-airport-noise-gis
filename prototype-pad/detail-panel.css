@@ -1,0 +1,59 @@
+.pad-detail {
+  --blue:#1460dd; --ink:#1b2e45; --muted:#526a82; --line:#dde7f1;
+  position:absolute; right:76px; top:105px; width:326px; max-height:calc(100% - 132px);
+  display:flex; flex-direction:column; overflow:hidden; cursor:auto; color:var(--ink);
+  font:400 16px/normal "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
+  background:white; border:1px solid #d4e0ed; border-radius:12px; box-shadow:0 5px 23px #142a4b25;
+}
+.pad-detail,.pad-detail * {box-sizing:border-box}
+.pad-detail [hidden],.pad-detail[hidden] {display:none!important}
+.pad-detail button {font:inherit;color:inherit;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:8px;min-height:42px}
+.pad-detail button:hover {background:#edf4fc}
+.pad-detail button:focus-visible {outline:3px solid #76aafa;outline-offset:1px}
+.pad-detail .detailHead {min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);font-weight:750}
+.pad-detail #detailBody {padding:13px 16px 16px;overflow:auto;overscroll-behavior:contain}
+
+.pad-detail .eyebrow {font-size:12px; color:var(--muted)}
+.pad-detail h2 {margin:4px 0 12px; font-size:24px; color:#163452}
+.pad-detail h2 small {margin-left:8px; padding:4px 6px; background:#eff6ff; border-radius:5px; font-size:11px; color:#1963bd; vertical-align:middle}
+.pad-detail .parcel-heading {display:flex; flex-wrap:wrap; align-items:center; gap:6px}
+.pad-detail .parcel-heading small {margin-left:0}
+.pad-detail .parcel-heading .parcel-nature {background:#fff3e6; color:#874c16}
+.pad-detail .totals {display:grid; grid-template-columns:1fr 1fr; background:#f2f7ff; border:1px solid #dbe9fb; border-radius:9px; margin-bottom:14px}
+.pad-detail .totals div {padding:9px 10px; min-width:0}
+.pad-detail .totals div:nth-child(even) {border-left:1px solid #dbe9fb}
+.pad-detail .totals div:nth-child(n+3) {border-top:1px solid #dbe9fb}
+.pad-detail #listBack {width:auto;font-weight:600;font-size:13px;color:var(--blue);padding:0 6px}
+.pad-detail .totals strong {display:block; color:#1255b7; font:700 clamp(17px,1.65vw,22px)/1.6 Arial,sans-serif; font-variant-numeric:tabular-nums}
+.pad-detail .totals span, .pad-detail .totals small {font-size:12px; color:#506983}
+.pad-detail .zones {display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:10px}
+.pad-detail .zones button {min-height:34px; padding:2px 3px; border-color:#e7edf5; background:#f4f7fa; color:#4a6481; font-size:12px}
+.pad-detail .zones button[aria-pressed=true] {background:#e6f0ff; border-color:#b8d4ff; color:#145fc9; font-weight:750}
+.pad-detail h3 {font-size:13px; margin:10px 0 0; padding:6px 8px; background:#eef4fc; color:#234a75; border-radius:5px; display:flex; justify-content:space-between}
+.pad-detail h3 small {font-weight:400; color:var(--muted)}
+.pad-detail .row {display:flex; justify-content:space-between; gap:7px; align-items:center; padding:0 7px; min-height:28px; border-bottom:1px solid #edf2f7; font-size:12px}
+.pad-detail .row b {font:650 14px Arial,sans-serif; color:#183d68}
+.pad-detail .row b.zero {color:#73859a; font-weight:400}
+.pad-detail .detailHead button {border:0; font-size:23px; width:42px}
+.pad-detail .building-attributes {margin:0}
+.pad-detail .building-attributes > div {display:grid; grid-template-columns:minmax(104px, 42%) 1fr; gap:8px; font-size:13px; padding:7px 8px; border-bottom:1px solid #edf2f7}
+.pad-detail .building-attributes dt {color:var(--muted)}
+.pad-detail .building-attributes dd {margin:0; overflow-wrap:anywhere}
+.pad-detail .building-attributes .missing, .pad-detail .building-note {color:var(--muted)}
+.pad-detail .building-note {font-size:12px; line-height:1.6; margin:12px 0 0}
+.pad-detail #detailBody .totals {margin-bottom:6px}
+.pad-detail .parcel-tabs {display:flex; gap:12px; margin-bottom:10px; border-bottom:1px solid var(--line)}
+.pad-detail .parcel-tabs button {min-height:34px; padding:0 6px; margin-bottom:-1px; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--muted); font-size:13px}
+.pad-detail .parcel-tabs button:hover {color:var(--blue)}
+.pad-detail .parcel-tabs button[aria-selected=true] {border-bottom-color:var(--blue); color:var(--blue); font-weight:650}
+.pad-detail .parcel-projects {margin-top:16px}
+.pad-detail .parcel-building-count {margin:0 4px 6px; color:var(--muted); font-size:12px}
+.pad-detail .parcel-building-count:empty {display:none}
+.pad-detail .parcel-building-items {padding:2px 4px; color:var(--muted); font-size:12px}
+.pad-detail .parcel-building-items:empty {display:none}
+.pad-detail .parcel-building-items button {display:grid; gap:3px; width:100%; min-height:48px; padding:6px 24px 6px 6px; text-align:left; border:0; border-bottom:1px solid var(--line); border-radius:0; position:relative}
+.pad-detail .parcel-building-items button::after {content:'›'; position:absolute; right:8px; top:50%; transform:translateY(-50%); color:var(--blue); font-size:19px}
+.pad-detail .parcel-building-items strong {color:var(--ink); font-size:13px}
+.pad-detail .parcel-building-items span {overflow-wrap:anywhere}
+@media(max-width:1150px){.pad-detail{right:64px;width:285px}}
+@media(max-width:800px){.pad-detail{top:auto;bottom:26px;right:11px;max-height:65%}}

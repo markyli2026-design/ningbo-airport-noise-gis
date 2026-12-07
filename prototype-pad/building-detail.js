@@ -1,6 +1,5 @@
-const yesNo = value => value == null ? null : value ? '是' : '否';
-
-export function renderBuildingDetail(target, building, town) {
+window.renderPadBuildingDetail = function renderBuildingDetail(target, building, town) {
+  const yesNo = value => value == null ? null : value ? '是' : '否';
   const title = document.createElement('h2');
   title.textContent = building.name || '未命名建筑';
 
@@ -65,4 +64,4 @@ export function renderBuildingDetail(target, building, town) {
   }
   target.append(note);
   target.scrollTop = 0;
-}
+};

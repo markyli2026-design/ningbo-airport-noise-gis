@@ -28,16 +28,15 @@ main {position:relative; flex:1; min-height:0; isolation:isolate}
 #map .parcel,#map #buildings path {cursor:pointer}
 #map .parcel:focus-visible {stroke:white; stroke-width:3; outline:none}
 #map .map-label {fill:white; paint-order:stroke; stroke:#17323b; stroke-linejoin:round; font-weight:700}
-#sidebar,#detail,.location,.tools,.mapFoot,.mapMode {position:absolute; background:white; border:1px solid #d4e0ed; border-radius:12px; box-shadow:0 5px 23px #142a4b25}
+#sidebar,.location,.tools,.mapFoot,.mapMode {position:absolute; background:white; border:1px solid #d4e0ed; border-radius:12px; box-shadow:0 5px 23px #142a4b25}
 #sidebar {z-index:1; top:var(--gap); left:var(--gap); width:var(--panel-width); max-height:calc(100% - 2 * var(--gap)); display:flex; flex-direction:column; overflow:hidden}
 nav {display:grid; grid-template-columns:1fr 1fr; gap:4px; margin:12px 14px 0; padding:4px; border:1px solid #e2eaf5; background:#f0f4fa; border-radius:9px}
 nav button {border:0; background:transparent; min-height:40px; color:#4d6681; font-weight:650; font-size:13px}
 nav button[aria-pressed=true] {background:var(--blue); color:white}
-.scroll,#detailBody {overflow:auto; overscroll-behavior:contain}
-.panelHead,.detailHead {min-height:48px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; border-bottom:1px solid var(--line); font-weight:750}
+.scroll {overflow:auto; overscroll-behavior:contain}
+.panelHead {min-height:48px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; border-bottom:1px solid var(--line); font-weight:750}
 .panelHead small {font-size:12px; color:var(--muted); font-weight:400}
-#stats,#detailBody {padding:13px 16px 5px}
-#detailBody {padding-bottom:16px}
+#stats {padding:13px 16px 5px}
 .eyebrow {font-size:12px; color:var(--muted)}
 h2 {margin:4px 0 12px; font-size:24px; color:#163452}
 h2 small {margin-left:8px; padding:4px 6px; background:#eff6ff; border-radius:5px; font-size:11px; color:#1963bd; vertical-align:middle}
@@ -47,7 +46,6 @@ h2 small {margin-left:8px; padding:4px 6px; background:#eff6ff; border-radius:5p
 .totals div:nth-child(n+3) {border-top:1px solid #dbe9fb}
 .open-list {width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 12px;margin:-4px 0 12px;color:var(--blue);font-weight:650}
 .open-list span {font-size:21px}
-#listBack {width:auto;font-weight:600;font-size:13px;color:var(--blue);padding:0 6px}
 #parcelList {display:flex;flex-direction:column;min-height:0}
 .listSummary {padding:12px 16px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
 #parcelItems {overflow:auto;overscroll-behavior:contain;padding:8px 12px;color:var(--muted);font-size:13px}
@@ -90,29 +88,8 @@ h3 small {font-weight:400; color:var(--muted)}
 #scale {border:2px solid #34485a; border-top:0; text-align:center; padding-bottom:2px}
 .credit {position:absolute; right:6px; bottom:3px; padding:3px 5px; background:#fffffff2; border-radius:4px; font-size:10px; color:#405569}
 .credit a {color:inherit}
-#detail {right:76px; top:105px; width:var(--panel-width); max-height:calc(100% - 132px); display:flex; flex-direction:column; overflow:hidden}
-.detailHead button {border:0; font-size:23px; width:42px}
-.building-attributes {margin:0}
-.building-attributes > div {display:grid; grid-template-columns:minmax(104px, 42%) 1fr; gap:8px; font-size:13px; padding:7px 8px; border-bottom:1px solid #edf2f7}
-.building-attributes dt {color:var(--muted)}
-.building-attributes dd {margin:0; overflow-wrap:anywhere}
-.building-attributes .missing,.building-note {color:var(--muted)}
-.building-note {font-size:12px; line-height:1.6; margin:12px 0 0}
-#detailBody .totals {margin-bottom:6px}
-.parcel-tabs {display:flex; gap:12px; margin-bottom:10px; border-bottom:1px solid var(--line)}
-.parcel-tabs button {min-height:34px; padding:0 6px; margin-bottom:-1px; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--muted); font-size:13px}
-.parcel-tabs button:hover {color:var(--blue)}
-.parcel-tabs button[aria-selected=true] {border-bottom-color:var(--blue); color:var(--blue); font-weight:650}
-.parcel-building-count {margin:0 4px 6px; color:var(--muted); font-size:12px}
-.parcel-building-count:empty {display:none}
-.parcel-building-items {padding:2px 4px; color:var(--muted); font-size:12px}
-.parcel-building-items:empty {display:none}
-.parcel-building-items button {display:grid; gap:3px; width:100%; min-height:48px; padding:6px 24px 6px 6px; text-align:left; border:0; border-bottom:1px solid var(--line); border-radius:0; position:relative}
-.parcel-building-items button::after {content:'›'; position:absolute; right:8px; top:50%; transform:translateY(-50%); color:var(--blue); font-size:19px}
-.parcel-building-items strong {color:var(--ink); font-size:13px}
-.parcel-building-items span {overflow-wrap:anywhere}
 .map-notice {position:absolute; top:66px; right:76px; padding:6px 10px; border-radius:6px; background:white; font-size:12px; pointer-events:none}
 .closed #sidebar {display:none}.closed .location,.closed .mapFoot {left:var(--gap)}
-@media(max-width:1150px){:root{--panel-width:285px;--gap:12px}header{gap:12px;padding:8px 14px}.system{font-size:14px;padding-left:12px}.selectors{gap:8px}.selectors select{width:112px}#detail,.mapMode{right:64px}.tools{right:9px}}
-@media(max-width:800px){.system{display:none}.selectors label{font-size:0;gap:0}.selectors select{font-size:13px;width:95px}.brand{font-size:20px}#detail{top:auto;bottom:26px;right:11px;max-height:65%;z-index:2}.credit{max-width:95%}}
+@media(max-width:1150px){:root{--panel-width:285px;--gap:12px}header{gap:12px;padding:8px 14px}.system{font-size:14px;padding-left:12px}.selectors{gap:8px}.selectors select{width:112px}.mapMode{right:64px}.tools{right:9px}}
+@media(max-width:800px){.system{display:none}.selectors label{font-size:0;gap:0}.selectors select{font-size:13px;width:95px}.brand{font-size:20px}.pad-detail{z-index:2}.credit{max-width:95%}}
 @media(max-width:590px){header{flex-wrap:wrap;gap:6px}.selectors{margin-left:0}.brand i{height:29px;width:29px}#sidebar{top:auto;bottom:27px;max-height:42%;width:min(285px,calc(100% - 56px))}.location,.mapFoot{left:var(--gap)}.mapFoot{bottom:auto;top:58px}.mapMode{display:none}}

@@ -1,16 +1,8 @@
-import { renderBuildingDetail } from './building-detail.js';
+const { zones, fullScope, areaCards, rangeStats, renderParcel } = window.PadParcelDetail;
 
 const $=id=>document.getElementById(id);
 const svg=$('map');
 const ns='http://www.w3.org/2000/svg';
-const zones=['机场红线内','>85 dB','80–85 dB','75–80 dB','70–75 dB','行政全域'];
-const fullScope=zones.length-1;
-const zoneOrder=[fullScope,0,1,2,3,4];
-const groups=[
-  ['住宅建筑面积',['集体住宅','国有住宅']],
-  ['非住宅用地面积',['集体非住宅','国有非住宅','学校','医院','养老院']],
-  ['征地面积',['集体非建设用地','集体建设用地']]
-];
 const kinds=['集体住宅','国有住宅','集体非住宅','国有非住宅','学校','医院','养老院','集体非建设用地','集体建设用地'];
 const colors=['#8ebcda','#83b5d4','#90c3bf','#96c6b8','#bfb2d1','#d0b1b9','#d1bf9b','#adca88','#9dbfa9'];
 const palette=['#c85963','#d88850','#d3a449','#c2ad65'];
@@ -53,7 +45,7 @@ function activateParcel(parcel,fromList=false,zone=state.villageZone,focusBuildi
   element('text',{x:(left+right)/2,y:(top+bottom)/2,class:'map-label','text-anchor':'middle'},$('selection')).textContent=parcel.id;
   $('detailTitle').textContent='地块详情';
   showDetailBody(fromList?'‹ 返回清单':null);
-  renderStats(true,focusBuildingId);
+  renderSelectedParcel(focusBuildingId);
   $('detailBody').scrollTop=0;
   if(fromList){
     const availableWidth=Math.max(140,svg.clientWidth-$('sidebar').offsetWidth-$('detail').offsetWidth-130);
@@ -73,7 +65,7 @@ function activateBuilding(building,town=$('town').value,parcelContext=null){
   drawPath($('selection'),building.path,'none','#236ce0',2);
   $('detailTitle').textContent='建筑属性';
   showDetailBody(parcelContext?'‹ 返回地块':null);
-  renderBuildingDetail($('detailBody'),building,town);
+  window.renderPadBuildingDetail($('detailBody'),building,town);
   if(parcelContext){
     centerBuilding(building.bounds);
     $('listBack').focus({preventScroll:true});
@@ -163,123 +155,51 @@ function showParcelList(restore=false){
   items.scrollTop=offset;
   items.querySelector('[data-id="'+previous+'"]')?.focus({preventScroll:true});
 }
-async function renderParcelBuildings(section,parcel,focusBuildingId){
-  const items=section.querySelector('.parcel-building-items');
-  const count=section.querySelector('.parcel-building-count');
-  const refs=parcel.buildingRefs;
-  if(!refs?.length){
-    if(refs)count.textContent='共 0 栋';
-    items.textContent=refs?'本地块内未查到建筑记录':'暂无地块建筑关联数据';
-    return;
-  }
-  items.textContent='正在加载建筑…';
-  try{
-    const towns=[...new Set(refs.map(([town])=>town))];
-    const datasets=await Promise.all(towns.map(async town=>[town,await getBuildings(town)]));
-    if(!section.isConnected||state.selected!==parcel)return;
-    const byTown=new Map(datasets);
-    items.replaceChildren();
-    let shown=0;
-    for(const [town,id] of refs){
-      const building=byTown.get(town).byId.get(id);
-      if(!building)continue;
-      const button=document.createElement('button');
-      button.type='button';
-      const name=document.createElement('strong');
-      name.textContent=building.name||'未命名建筑';
-      const caption=document.createElement('span');
-      caption.textContent=building.address?`${id} · ${building.address}`:id;
-      button.append(name,caption);
-      button.onclick=()=>activateBuilding(building,town,{
+function renderSelectedParcel(focusBuildingId){
+  const parcel=state.selected;
+  const village=data.villages[parcel.village];
+  renderParcel($('detailBody'),{...parcel,town:village.town,village:village.name,kind:kinds[parcel.kind]},state.parcelZone,{
+    focusBuildingId,
+    loadBuildings:parcel.buildingRefs&& (async ()=>{
+      const towns=[...new Set(parcel.buildingRefs.map(([town])=>town))];
+      const datasets=await Promise.all(towns.map(async town=>[town,await getBuildings(town)]));
+      const byTown=new Map(datasets);
+      return parcel.buildingRefs.flatMap(([town,id])=>{
+        const building=byTown.get(town).byId.get(id);
+        return building?[{building,town}]:[];
+      });
+    }),
+    onZoneChange(zone){
+      state.parcelZone=zone;
+      renderSelectedParcel();
+    },
+    onBuilding(building,town){
+      activateBuilding(building,town,{
         parcel,fromList:!$('listBack').hidden,zone:state.parcelZone,
         center:[...state.center],resolution:state.resolution
       });
-      items.append(button);
-      if(id===focusBuildingId&&!section.hidden)button.focus();
-      shown++;
     }
-    count.textContent=`共 ${shown} 栋`;
-    if(!shown)items.textContent='本地块内未查到建筑记录';
-  }catch{
-    if(!section.isConnected||state.selected!==parcel)return;
-    items.textContent='建筑清单加载失败 ';
-    const retry=document.createElement('button');
-    retry.type='button';
-    retry.textContent='重试';
-    retry.onclick=()=>renderParcelBuildings(section,parcel,focusBuildingId);
-    items.append(retry);
-  }
-}
-function bindParcelTabs(target,focusBuildingId){
-  const tabs=[...target.querySelectorAll('[role="tab"]')];
-  const panels=tabs.map(tab=>target.querySelector('#'+tab.getAttribute('aria-controls')));
-  const parcel=state.selected;
-  let buildingsLoaded=false;
-  function select(index){
-    tabs.forEach((tab,i)=>{
-      tab.setAttribute('aria-selected',String(i===index));
-      tab.tabIndex=i===index?0:-1;
-      panels[i].hidden=i!==index;
-    });
-    if(index===1&&!buildingsLoaded){
-      buildingsLoaded=true;
-      renderParcelBuildings(panels[1],parcel,focusBuildingId);
-    }
-  }
-  tabs.forEach((tab,i)=>{
-    tab.onclick=()=>select(i);
-    tab.onkeydown=event=>{
-      const next={ArrowLeft:1-i,ArrowRight:1-i,Home:0,End:1}[event.key];
-      if(next===undefined)return;
-      event.preventDefault();
-      select(next);
-      tabs[next].focus();
-    };
   });
-  select(focusBuildingId?1:0);
 }
-function renderStats(detail,focusBuildingId){
-  const target=$(detail?'detailBody':'stats');
-  const rows=detail?[state.selected]:parcelsInRange();
-  const zone=detail?state.parcelZone:state.villageZone;
-  const sum=field=>number.format(rows.reduce((n,p)=>n+p.totals[zone][field],0));
-  const title=detail?state.selected.id:scopeName();
-  const context=detail?data.villages[state.selected.village].town+' / '+data.villages[state.selected.village].name
-    :$('town').value+' · '+zones[zone];
+function renderStats(){
+  const target=$('stats');
+  const rows=parcelsInRange(),zone=state.villageZone;
+  const sum=field=>rows.reduce((n,p)=>n+p.totals[zone][field],0);
   const values=Array(9).fill(0);
   for(const row of rows)row.metrics[zone].forEach((n,i)=>values[i]+=n);
-  let index=0;
-  const kind=detail?`<small>${kinds[state.selected.kind]}</small>`:'';
-  const totals=`<div class="totals">
-    <div><span>土地面积</span><strong>${sum('land')} <small>㎡</small></strong></div>
-    <div><span>建筑面积</span><strong>${sum('built')} <small>㎡</small></strong></div>
-    ${detail?'':`<div><span>地块个数</span><strong>${number.format(rows.length)} <small>宗</small></strong></div>
-    <div><span>户数（模拟）</span><strong>${sum('households')} <small>户</small></strong></div>`}</div>`;
-  const statistics=`
-    ${detail?'':'<button class="open-list" type="button" aria-controls="parcelList">查看地块清单 <span aria-hidden="true">›</span></button>'}
-    ${detail?'':'<div class="range">统计范围</div>'}<div class="zones" role="group" aria-label="统计范围">${zoneOrder.map(i=>`<button type="button" data-zone="${i}" aria-pressed="${i===zone}">${zones[i]}</button>`).join('')}</div>
-    ${groups.map(([label,names])=>`<h3>${label}<small>㎡</small></h3>${names.map(name=>{
-      const value=number.format(values[index++]);
-      return `<div class="row"><span>${name}</span><b class="${value==='0'?'zero':''}">${value}</b></div>`;
-    }).join('')}`).join('')}`;
-  target.innerHTML=`<div class="eyebrow">${context}</div><h2>${title}${kind}</h2>${totals}${detail?`
-    <div class="parcel-tabs" role="tablist" aria-label="地块详情内容">
-      <button type="button" id="parcelStatsTab" role="tab" aria-controls="parcelStatsPanel">统计范围</button>
-      <button type="button" id="parcelBuildingsTab" role="tab" aria-controls="parcelBuildingsPanel">地块内建筑</button>
-    </div>
-    <section id="parcelStatsPanel" role="tabpanel" aria-labelledby="parcelStatsTab">${statistics}</section>
-    <section id="parcelBuildingsPanel" role="tabpanel" aria-labelledby="parcelBuildingsTab" tabindex="0" hidden>
-      <p class="parcel-building-count"></p>
-      <div class="parcel-building-items" aria-live="polite"></div>
-    </section>`:statistics}`;
-  if(detail)bindParcelTabs(target,focusBuildingId);
-  else target.querySelector('.open-list').onclick=()=>showParcelList();
+  const counts=`<div><span>地块个数</span><strong>${number.format(rows.length)} <small>宗</small></strong></div>
+    <div><span>户数（模拟）</span><strong>${number.format(sum('households'))} <small>户</small></strong></div>`;
+  target.innerHTML=`<div class="eyebrow">${$('town').value} · ${zones[zone]}</div><h2>${scopeName()}</h2>
+    ${areaCards(sum('land'),sum('built'),counts)}
+    <button class="open-list" type="button" aria-controls="parcelList">查看地块清单 <span aria-hidden="true">›</span></button>
+    <div class="range">统计范围</div>${rangeStats(values,zone)}`;
+  target.querySelector('.open-list').onclick=()=>showParcelList();
   for(const button of target.querySelectorAll('[data-zone]')){
     button.onclick=()=>{
-      state[detail?'parcelZone':'villageZone']=Number(button.dataset.zone);
-      renderStats(detail);
-      if(!detail&&inParcelListFlow())showParcelList();
-      target.querySelector(`[data-zone="${button.dataset.zone}"]`).focus({preventScroll:true});
+      state.villageZone=Number(button.dataset.zone);
+      renderStats();
+      if(inParcelListFlow())showParcelList();
+      target.querySelector('[data-zone="'+button.dataset.zone+'"]').focus({preventScroll:true});
     };
   }
 }
@@ -353,7 +273,7 @@ function renderScope(){
     };
   }
   renderBuildings();
-  renderStats(false);
+  renderStats();
   if(listOpen)showParcelList();
   fitScope();
 }

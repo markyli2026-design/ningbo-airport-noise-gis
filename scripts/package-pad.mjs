@@ -46,13 +46,20 @@ if (process.argv.includes('--refresh-demo-data')) {
   await writeFile(path.join(demo, 'map-data.json'), JSON.stringify(map));
 } else {
   const output = path.join(root, 'dist', 'prototype-pad');
+  const workbench = path.join(root, 'prototype3');
+  const workbenchOutput = path.join(root, 'dist', 'prototype3');
   const buildings = path.join(output, 'building-data');
-  await mkdir(buildings, { recursive: true });
+  await Promise.all([
+    mkdir(buildings, { recursive: true }),
+    mkdir(workbenchOutput, { recursive: true })
+  ]);
   const mapFile = path.join(demo, 'map-data.json');
   const map = JSON.parse(await readFile(mapFile, 'utf8'));
   await Promise.all([
-    ...['index.html', 'pad.css', 'pad.js', 'building-detail.js'].map(filename =>
+    ...['index.html', 'pad.css', 'pad.js', 'detail-panel.css', 'parcel-detail.js', 'building-detail.js'].map(filename =>
       copyFile(path.join(prototype, filename), path.join(output, filename))),
+    copyFile(path.join(workbench, '宁波机场四期_征迁底数核查工作台_V20.html'), path.join(workbenchOutput, 'index.html')),
+    copyFile(path.join(workbench, 'detail-adapter.js'), path.join(workbenchOutput, 'detail-adapter.js')),
     copyFile(mapFile, path.join(output, 'map-data.json')),
     ...map.towns.map(({ name: town }) => {
       const filename = town + '.json';
